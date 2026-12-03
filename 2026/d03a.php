@@ -49,14 +49,21 @@ function count_squares1($data) {
 		print("p");
 		for($r2=$r1+1;$r2<$row_no;$r2++) {
 			for($c1=0;$c1<$column_no-1;$c1++) {
+				if($data[$r1][$c1] != $TREE
+				|| $data[$r2][$c1] != $TREE) {
+					continue;
+				}
 				for($c2=$c1+1;$c2<$column_no;$c2++) {
-					if($data[$r1][$c1] == $TREE
-					&& $data[$r1][$c2] == $TREE
-					&& $data[$r2][$c1] == $TREE
-					&& $data[$r2][$c2] == $TREE
-					&& $c2 - $c1 == $r2 - $r1) {
-						$no_of_squares++;
+					// is it a square?
+					if($c2 - $c1 != $r2 - $r1) {
+						continue;
 					}
+
+					if($data[$r1][$c2] != $TREE
+					|| $data[$r2][$c2] != $TREE) {
+						continue;
+					}
+					$no_of_squares++;
 				}
 			}
 		}
@@ -82,6 +89,10 @@ function count_squares2($data) {
 	for($r1=0;$r1<$row_no-1;$r1++) {
 		print("p");
 		for($c1=0;$c1<$column_no-1;$c1++) {
+			// test corner 1
+			if($data[$r1][$c1] != $TREE) {
+				continue;
+			}
 			// vector
 			for($r_vector=-$r1;$r_vector<$row_no-$r1;$r_vector++) {
 				// -45 deg < vector <= 45 deg
@@ -93,33 +104,42 @@ function count_squares2($data) {
 					} else {
 						continue;
 					}
-					// calculate other 3 corners
+					
+					// calculate and test other 3 corners
+					// test for being within grid
+					// and for being a tree
 					$r2 = $r1 + $r_vector;
 					$c2 = $c1 + $c_vector;
+					if($data[$r2][$c2] != $TREE) {
+						continue;
+					}
+
 					$r3 = $r2 + $c_vector;
+					if($r3 < 0 || $row_no <= $r3) {
+						continue;
+					}
 					$c3 = $c2 - $r_vector;
+					if($c3 < 0 || $column_no <= $c3) {
+						continue;
+					}
+					if($data[$r3][$c3] != $TREE) {
+						continue;
+					}
+
 					$r4 = $r3 - $r_vector;
+					if($r4 < 0 || $row_no <= $r4) {
+						continue;
+					}
 					$c4 = $c3 - $c_vector;
-					// stay within grid
-					if($r3 < 0 || $r4 < 0) {
+					if($c4 < 0 || $column_no <= $c4) {
 						continue;
 					}
-					if($c3 < 0 || $c4 < 0) {
+					if($data[$r4][$c4] != $TREE) {
 						continue;
 					}
-					if($row_no <= $r3 || $row_no <= $r4) {
-						continue;
-					}
-					if($column_no <= $c3 || $column_no <= $c4) {
-						continue;
-					}
-					// test all 4 corners
-					if($data[$r1][$c1] == $TREE
-					&& $data[$r2][$c2] == $TREE
-					&& $data[$r3][$c3] == $TREE
-					&& $data[$r4][$c4] == $TREE) {
-						$no_of_squares++;
-					}
+
+					// it's a square
+					$no_of_squares++;
 				}
 			}
 		}
@@ -134,13 +154,19 @@ function count_squares2($data) {
 
 $data = get_input($input);
 
+echo "The time is " . date("h:i:sa" . "\n");
+
 $no_of_squares = count_squares1($data);
+
+echo "The time is " . date("h:i:sa" . "\n");
 
 printf("Result 1: %d\n", $no_of_squares);
 
 ///////////////////////////////////////////////////////////////////////////
 
 $no_of_squares = count_squares2($data);
+
+echo "The time is " . date("h:i:sa" . "\n");
 
 printf("Result 2: %d\n", $no_of_squares);
 
