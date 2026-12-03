@@ -66,6 +66,69 @@ function count_squares1($data) {
 	return $no_of_squares;
 }
 
+function count_squares2($data) {
+	global $TREE;
+
+	$row_no = sizeof($data);
+	$column_no = sizeof($data[0]);
+
+	for($i=0;$i<$row_no-1;$i++) {
+		print("p");
+	}
+	print("\n");
+
+	$no_of_squares = 0;
+	// upper left corner
+	for($r1=0;$r1<$row_no-1;$r1++) {
+		print("p");
+		for($c1=0;$c1<$column_no-1;$c1++) {
+			// vector
+			for($r_vector=-$r1;$r_vector<$row_no-$r1;$r_vector++) {
+				// -45 deg < vector <= 45 deg
+				for($c_vector=max(abs($r_vector),1);$c_vector<$column_no-$c1;$c_vector++) {
+					// to avoid duplicates
+					$vector_slope = $r_vector / $c_vector;
+					if(-1 <= $vector_slope && $vector_slope < 1) {
+						// we're okay
+					} else {
+						continue;
+					}
+					// calculate other 3 corners
+					$r2 = $r1 + $r_vector;
+					$c2 = $c1 + $c_vector;
+					$r3 = $r2 + $c_vector;
+					$c3 = $c2 - $r_vector;
+					$r4 = $r3 - $r_vector;
+					$c4 = $c3 - $c_vector;
+					// stay within grid
+					if($r3 < 0 || $r4 < 0) {
+						continue;
+					}
+					if($c3 < 0 || $c4 < 0) {
+						continue;
+					}
+					if($row_no <= $r3 || $row_no <= $r4) {
+						continue;
+					}
+					if($column_no <= $c3 || $column_no <= $c4) {
+						continue;
+					}
+					// test all 4 corners
+					if($data[$r1][$c1] == $TREE
+					&& $data[$r2][$c2] == $TREE
+					&& $data[$r3][$c3] == $TREE
+					&& $data[$r4][$c4] == $TREE) {
+						$no_of_squares++;
+					}
+				}
+			}
+		}
+	}
+	print("\n");
+
+	return $no_of_squares;
+}
+
 ///////////////////////////////////////////////////////////////////////////
 // main program
 
@@ -74,5 +137,11 @@ $data = get_input($input);
 $no_of_squares = count_squares1($data);
 
 printf("Result 1: %d\n", $no_of_squares);
+
+///////////////////////////////////////////////////////////////////////////
+
+$no_of_squares = count_squares2($data);
+
+printf("Result 2: %d\n", $no_of_squares);
 
 ?>
