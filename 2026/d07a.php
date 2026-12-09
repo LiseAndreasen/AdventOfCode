@@ -121,6 +121,12 @@ printf("Result 1: %d,%d\n", $shovel_pos[$X], $shovel_pos[$Y]);
 
 ///////////////////////////////////////////////////////////////////////////
 
+// https://www.reddit.com/r/adventofcode/comments/1yeuk5m/comment/19tra9zjs8fph/
+// The key insight here is that instructions actually work in both
+// directions: if some location FOO is not directly resolved with an
+// instruction, it may be derived by a system of equations in which FOO is 
+// one of the unknowns.
+
 // create a list of all tokens used
 $tokens = [];
 $connections = [];
