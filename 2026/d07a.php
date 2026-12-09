@@ -119,4 +119,106 @@ $shovel_pos = find($data, "SHOVEL");
 
 printf("Result 1: %d,%d\n", $shovel_pos[$X], $shovel_pos[$Y]);
 
+///////////////////////////////////////////////////////////////////////////
+
+// create a list of all tokens used
+$tokens = [];
+$connections = [];
+foreach($data as $token => $line) {
+	foreach($line as $line_sub) {
+		$line_subsub = $line_sub[$THE_REST];
+		switch($line_sub[$AT_FROM_BETWEEN]) {
+			case $AT:
+				$tokens[$line_subsub[$ME]] = $line_subsub[$ME];
+				break;
+			case $FROM:
+				$tokens[$line_subsub[$ME]] = $line_subsub[$ME];
+				$tokens[$line_subsub[$FROM1]] = $line_subsub[$FROM1];
+				break;
+			case $BETWEEN:
+				$tokens[$line_subsub[$ME]] = $line_subsub[$ME];
+				$tokens[$line_subsub[$BETWEEN1]] = $line_subsub[$BETWEEN1];
+				$tokens[$line_subsub[$BETWEEN2]] = $line_subsub[$BETWEEN2];
+				break;
+		}
+	}
+}
+
+sort($tokens);
+$ids = array_flip($tokens);
+
+// solution: produce python script and run that
+// heavily inspired by
+// https://github.com/PetitCoinCoin/advent-of-code/blob/main/2026/day_07.py
+// convert all the data into equations
+// X is at 123,456
+// x_X = 123, y_X = 456
+// Y is -2,+8 from X
+// x_Y = x_X -2, y_Y = y_X +8
+// x_Y - x_X = -2, y_Y - y_X = +8
+// Z is between X and Y
+// 2Z = X + Y
+// 2Z - X - Y = 0
+
+print("\n==================\n");
+
+print("Run php d07a.php > d07a.py\n");
+print("edit d07a.py\n");
+print("Delete everything above this line, including this line and python3 d07a.py\n\n");
+
+print("from time import time\n");
+print("import sympy as sp\n\n");
+
+print("t = time()\n\n");
+
+print("unknowns = {");
+$comma = "";
+foreach($ids as $token => $id) {
+	print("$comma'$token': $id");
+	$comma = ", ";
+}
+print("}\n");
+
+print("ul = len(unknowns)\n");
+print('symbols = sp.symbols(' . "\n");
+print('    ", ".join(f"x_{u}" for u in unknowns.keys()) + ", " + ", ".join(f"y_{u}" for u in unknowns.keys())' . "\n");
+print(')' . "\n\n");
+
+print("eq = []\n");
+foreach($data as $token => $lines) {
+	foreach($lines as $line) {
+		switch($line[$AT_FROM_BETWEEN]) {
+			case $AT:
+				printf("eq.append(sp.Eq(symbols[0 * ul + unknowns['%s']], %d))\n",
+					$token, $line[$THE_REST][$X]);
+				printf("eq.append(sp.Eq(symbols[1 * ul + unknowns['%s']], %d))\n",
+					$token, $line[$THE_REST][$Y]);
+				break;
+			case $FROM:
+				printf("eq.append(sp.Eq(symbols[0 * ul + unknowns['%s']] - symbols[0 * ul + unknowns['%s']], %d))\n",
+					$token, $line[$THE_REST][$FROM1], $line[$THE_REST][$DX]);
+				printf("eq.append(sp.Eq(symbols[1 * ul + unknowns['%s']] - symbols[1 * ul + unknowns['%s']], %d))\n",
+					$token, $line[$THE_REST][$FROM1], $line[$THE_REST][$DY]);
+				break;
+			case $BETWEEN:
+				printf("eq.append(sp.Eq(2 * symbols[0 * ul + unknowns['%s']] - symbols[0 * ul + unknowns['%s']] - symbols[0 * ul + unknowns['%s']], 0))\n",
+					$token, $line[$THE_REST][$BETWEEN1], $line[$THE_REST][$BETWEEN2]);
+				printf("eq.append(sp.Eq(2 * symbols[1 * ul + unknowns['%s']] - symbols[1 * ul + unknowns['%s']] - symbols[1 * ul + unknowns['%s']], 0))\n",
+					$token, $line[$THE_REST][$BETWEEN1], $line[$THE_REST][$BETWEEN2]);
+				break;
+		}
+	}
+}
+
+print("\nresult = sp.solve(eq, *symbols, dict=True)\n\n");
+
+// test data, SHOVEL, read data, X
+
+print('xX = symbols[unknowns["X"]]' . "\n");
+print('yX = symbols[len(unknowns) + unknowns["X"]]' . "\n\n");
+
+print('print(f"{result[0][xX]},{result[0][yX]}")'. "\n\n");
+
+print("print(time() - t)\n");
+
 ?>
