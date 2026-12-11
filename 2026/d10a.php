@@ -5,7 +5,7 @@ include "dijkstra.php";
 ///////////////////////////////////////////////////////////////////////////
 // constants
 
-$file = './d10input.txt';
+$file = './d10input_ex1.txt';
 printf("File processed: %s\n", $file);
 $input = file_get_contents($file, true);
 
@@ -14,6 +14,10 @@ $CRYSTAL = "#";
 $ROBOT = "@";
 $SHELTER = "S";
 $INFINITY = 1000000;
+$DIRECTION["U"] = [-1,  0];
+$DIRECTION["D"] = [ 1,  0];
+$DIRECTION["L"] = [ 0, -1];
+$DIRECTION["R"] = [ 0,  1];
 
 ///////////////////////////////////////////////////////////////////////////
 // functions
@@ -90,6 +94,10 @@ function find_char($map, $char) {
 	return $positions;
 }
 
+function encode($positions) {
+	$pos_flat = array_merge(...$positions);
+	return implode("*", $pos_flat);
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // main program
@@ -136,5 +144,69 @@ foreach($graphs as $id => $graph) {
 }
 
 printf("Result 1: %d\n", $product);
+
+///////////////////////////////////////////////////////////////////////////
+
+// method 1: do bfs of choices
+// register the already seen configurations,
+// and abort when encountering them again
+// because we are looking for the shortest one
+
+$product_of_shortest_path = 1;
+
+foreach($data as $id => $map) {
+	$robots_now = $robots[$id];
+	$seen = [];
+	$now_id = encode($robots_now);
+	$q = [];
+	$q[] = [$robots_now, 0];
+	$d_old = 0;
+	while(true) {
+		[$robots_now, $d] = array_shift($q);
+		// progress
+		if($d_old < $d) {
+			$d_old = $d;
+			if(15 < $d) {
+				printf("		Progress: d = %d\n", $d);
+			}
+		}
+		$r_now_id = encode($robots_now);
+		if(isset($seen[$r_now_id])) {
+			// abort now
+			continue;
+		}
+		// test, are all robots in shelters?
+		$all_in_shelters = true;
+		foreach($robots_now as $robot) {
+			[$rob_r, $rob_c] = $robot;
+			if($map[$rob_r][$rob_c] != $SHELTER) {
+				$all_in_shelters = false;
+				break;
+			}
+		}
+		if($all_in_shelters) {
+			printf("Map %d finds route with length %d\n", $id, $d);
+			$product_of_shortest_path *= $d;
+			break;
+		}
+		$seen[$r_now_id] = true;
+		foreach($DIRECTION as $dir) {
+			[$dx, $dy] = $dir;
+			// try to move each robot in this direction
+			$robots_next = $robots_now;
+			foreach($robots_next as $id2 => $robot) {
+				[$rob_r, $rob_c] = $robot;
+				$rob_r += $dx;
+				$rob_c += $dy;
+				if($map[$rob_r][$rob_c] != $CRYSTAL) {
+					$robots_next[$id2] = [$rob_r, $rob_c];
+				}
+			}
+			$q[] = [$robots_next, $d +1];
+		}
+	}
+}
+
+printf("Result 2: %d\n", $product_of_shortest_path);
 
 ?>
